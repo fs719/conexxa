@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { headers } from 'next/headers'
 import LandingActions from '@/components/LandingActions'
 import { admin, weeklyCrushes } from '@/lib/server'
 import { leaderboard, schoolStatus, type SchoolStatus } from '@/lib/gate'
@@ -18,7 +19,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ [
   let someOpen = false
   try {
     const db = admin()
-    if (poster) mine = await schoolStatus(db, poster.domain)
+    if (poster) {
+      mine = await schoolStatus(db, poster.domain)
+      // One visit for this poster today (supabase/poster_visits.sql): a count only, nothing about the person. Link
+      // previews and crawlers are left out. A database without the function yet never stops the page.
+      const ua = ((await headers()).get('user-agent') || '').toLowerCase()
+      if (!/bot|crawl|spider|preview|facebookexternalhit|slurp|vercel/.test(ua)) {
+        const { error } = await db.rpc('poster_visit', { p_code: poster.code })
+        if (error) console.log(`poster visit not counted (${error.code || 'error'})`)
+      }
+    }
     else {
       week = await weeklyCrushes(db); board = await leaderboard(db, 5)
       // Any open school anywhere, not only the top five, so a student whose school is open can always log in.

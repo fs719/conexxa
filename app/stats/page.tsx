@@ -46,6 +46,9 @@ export default function Stats() {
           <Tile k="Contact swaps" v={d.swaps} sub={`${pct(d.swaps, d.unlocked)} of chats`} />
           <Tile k="Crushes sent" v={d.crushes} />
         </div>
+        {d.waitlist ? <List title="Sign-ups on the list, by school" o={d.waitlist.bySchool} /> : <p className="text-mute text-sm">Sign-ups by school: not readable yet.</p>}
+        {d.waitlist ? <List title="Sign-ups, by poster code" o={d.waitlist.byPoster} /> : null}
+        {d.posterVisits ? <List title="Poster page visits, by code" o={d.posterVisits} /> : <p className="text-mute text-sm">Poster visits: not counted yet (run supabase/poster_visits.sql).</p>}
         <List title="By school" o={d.schools} />
         <List title="Gender" o={d.gender} />
         <List title="Looking for" o={d.intent} />

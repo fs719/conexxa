@@ -23,6 +23,13 @@ export async function GET(req: Request) {
   ])
 
   const { data: ps } = await db.from('profiles').select('edu_email,gender,intent,photo_url').limit(10000)
+  // The campus posters: sign-ups per school and per poster code, and visits per poster code (supabase/poster_source.sql,
+  // supabase/poster_visits.sql). Counts only. A table or column not made yet reads as null, never as 0.
+  const { data: wl, error: wlErr } = await db.from('waitlist').select('school_domain,source,removed').limit(10000)
+  const live = (wl || []).filter((w: any) => !w.removed)
+  const tally = (f: (w: any) => string) => live.reduce((a: Record<string, number>, w: any) => { const k = f(w); a[k] = (a[k] || 0) + 1; return a }, {})
+  const { data: pv, error: pvErr } = await db.from('poster_visits').select('code,day,visits').limit(10000)
+  const visits = (pv || []).reduce((a: Record<string, number>, v: any) => { a[v.code] = (a[v.code] || 0) + v.visits; return a }, {})
   const people = ps || []
   const count = (f: (p: any) => string) => people.reduce((a: Record<string, number>, p: any) => { const k = f(p); a[k] = (a[k] || 0) + 1; return a }, {})
   return Response.json({
@@ -32,5 +39,7 @@ export async function GET(req: Request) {
     gender: count((p: any) => p.gender || 'unknown'),
     intent: count((p: any) => p.intent || 'unknown'),
     swipes, likes, matches, unlocked, messages, crushes, rounds, swaps,
+    waitlist: wlErr ? null : { bySchool: tally((w: any) => w.school_domain || 'unknown'), byPoster: tally((w: any) => w.source || 'no poster') },
+    posterVisits: pvErr ? null : visits,
   })
 }
