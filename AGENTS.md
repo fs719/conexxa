@@ -8,7 +8,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 Conexxa runs under the BATMAN Ventures rules. Before any judgment, read in fs719/Batman-Ventures: vault/CORE.md (every
 rule; it wins), vault/MENTALITY.md (the judge), docs/MARKETING.md (the Conexxa standard) and vault/HANDOFF.md. If that
-repository is not in your copy, say so and give no verdict.
+repository is not in your copy, say so and review against the rules written here only.
 
 - Claude leads: sets the work, gives each assignment one owner, decides. Codex is the partner: it brings each weak point
   with the way around it, more evidence and code as diffs the builder applies, and reviews pull requests. It never gives
